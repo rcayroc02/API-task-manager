@@ -1,6 +1,7 @@
 # Variables de entorno y secretos
 .env
 .env.*
+!.env.example
 
 # Archivos temporales de Python
 __pycache__/
@@ -15,3 +16,5 @@ venv/
 .ruff_cache/
 .coverage
 htmlcov/
+.neon
+node_modules/

@@ -129,6 +129,21 @@ When ordering by `due_date`, tasks without a due date are placed last.
 
 
 
+## Deployment
+
+The API is deployed for free with **Render** (Docker web service) and **Neon** (PostgreSQL). Configuration lives in [`render.yaml`](render.yaml).
+
+1. Create a Neon project and copy its connection string (it must end with `?sslmode=require`).
+2. In Render, choose **New +, Blueprint** and select this repository.
+3. Set `DATABASE_URL` to the Neon connection string. `SECRET_KEY` is generated automatically.
+4. Deploy. Migrations run on startup (`alembic upgrade head`) and `/health` is used as the health check.
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string (`postgres://` and `postgresql://` are converted automatically) |
+| `SECRET_KEY` | Long random string used to sign JWTs |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Token lifetime, `30` by default |
+
 ## Running tests
 
 ```bash
