@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -20,7 +21,7 @@ class TaskUpdate(BaseModel):
 
     @field_validator("title", "status")
     @classmethod
-    def not_null_when_provided(cls, value):
+    def not_null_when_provided(cls, value: Any) -> Any:
         if value is None:
             raise ValueError("This field cannot be null")
         return value

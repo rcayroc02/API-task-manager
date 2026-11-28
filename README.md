@@ -1,6 +1,10 @@
 # Task API
 
-![CI](https://github.com/rcayroc02/API-task-manager/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/rcayroc02/API-task-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/rcayroc02/API-task-manager/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue)
+![Coverage](https://img.shields.io/badge/coverage-98%25-brightgreen)
+![mypy](https://img.shields.io/badge/mypy-strict-blue)
+[![Ruff](https://img.shields.io/badge/code%20style-ruff-261230)](https://github.com/astral-sh/ruff)
 
 A RESTful task management API built with **FastAPI** and **PostgreSQL**. It features JWT authentication, per-user task isolation, pagination, filtering, database migrations, automated tests and a CI pipeline.
 
@@ -19,8 +23,8 @@ A RESTful task management API built with **FastAPI** and **PostgreSQL**. It feat
 - Partial updates with `PATCH`
 - Database migrations with **Alembic**
 - Automated tests with **pytest** and coverage reporting
-- Linting and formatting with **Ruff**
-- **CI** with GitHub Actions (lint, migrations, tests, Docker build)
+- Linting and formatting with **Ruff**, strict static typing with **mypy**
+- **CI** with GitHub Actions on Python 3.12 and 3.13 (lint, types, migrations, tests, Docker build)
 - Fully containerized with **Docker Compose**
 - Interactive API documentation (Swagger UI) generated automatically
 
@@ -35,7 +39,7 @@ A RESTful task management API built with **FastAPI** and **PostgreSQL**. It feat
 | Validation / Settings | Pydantic v2, pydantic-settings |
 | Auth | PyJWT, pwdlib (Argon2) |
 | Testing | pytest, pytest-cov, httpx |
-| Quality | Ruff |
+| Quality | Ruff, mypy (strict) |
 | DevOps | Docker, Docker Compose, GitHub Actions |
 
 ## Project structure
@@ -56,6 +60,8 @@ A RESTful task management API built with **FastAPI** and **PostgreSQL**. It feat
 ├── tests/                  # Automated tests
 ├── Dockerfile
 ├── docker-compose.yml
+├── requirements.txt        # Runtime dependencies (used by the Docker image)
+├── requirements-dev.txt    # Runtime + tests and quality tools
 └── .github/workflows/ci.yml
 ```
 
@@ -75,6 +81,23 @@ docker compose up --build
 The API will be available at <http://localhost:8000/docs>. Migrations are applied automatically on startup.
 
 > The database credentials in `docker-compose.yml` are for local development only.
+
+### Option 2: Local Python environment
+
+Requires Python 3.12 or newer and a running PostgreSQL instance.
+
+```bash
+git clone https://github.com/rcayroc02/API-task-manager.git
+cd API-task-manager
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+cp .env.example .env        # set DATABASE_URL and a real SECRET_KEY
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+
+The API will be available at <http://localhost:8000/docs>.
 
 
 ## API overview
@@ -109,13 +132,13 @@ When ordering by `due_date`, tasks without a due date are placed last.
 ## Running tests
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 pytest --cov=app --cov-report=term-missing
 ```
 
 Tests use an in-memory SQLite database, so no Docker or PostgreSQL is required. Each test starts with empty tables and does not depend on the others.
 
-Current coverage: **XX%** (the CI fails below 80%).
+Current coverage: **98%** (the CI fails below 90%).
 
 The suite covers authentication, password hashing and JWT handling, the full task CRUD, pagination, filtering, validation errors and, importantly, **isolation between users**.
 
@@ -124,15 +147,17 @@ The suite covers authentication, password hashing and JWT handling, the full tas
 ```bash
 ruff check .
 ruff format --check .
+mypy
 ```
 
-On every push to `main` and on every pull request, GitHub Actions:
+On every push to `main` and on every pull request, GitHub Actions runs these steps on Python 3.12 and 3.13:
 
 1. Installs dependencies
 2. Runs Ruff (lint and format check)
-3. Applies the migrations to a real PostgreSQL service
-4. Checks that the models and the migrations are in sync (`alembic check`)
-5. Runs the tests with a minimum coverage threshold
-6. Builds the Docker image
+3. Runs mypy in strict mode
+4. Applies the migrations to a real PostgreSQL service
+5. Checks that the models and the migrations are in sync (`alembic check`)
+6. Runs the tests with a minimum coverage threshold (90%)
+7. Builds the Docker image
 
 

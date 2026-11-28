@@ -41,7 +41,12 @@ def list_tasks(
         limit=limit,
         offset=offset,
     )
-    return TaskListResponse(items=tasks, total=total, limit=limit, offset=offset)
+    return TaskListResponse(
+        items=[TaskResponse.model_validate(task) for task in tasks],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
 
 
 @router.get("/{task_id}", response_model=TaskResponse)
