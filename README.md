@@ -66,38 +66,6 @@ The free tier sleeps when idle, so the first request may take ~30 seconds.
 
 The code follows a layered design: **routers** handle HTTP, **services** hold the business rules, and **models** map to the database. Services do not know about HTTP; they raise domain exceptions that are translated into responses in one central place.
 
-## Getting started
-
-### Option 1: Docker (recommended)
-
-```bash
-git clone https://github.com/rcayroc02/API-task-manager.git
-cd API-task-manager
-cp .env.example .env        # then set a real SECRET_KEY
-docker compose up --build
-```
-
-The API will be available at <http://localhost:8000/docs>. Migrations are applied automatically on startup.
-
-> The database credentials in `docker-compose.yml` are for local development only.
-
-### Option 2: Local Python environment
-
-Requires Python 3.12 or newer and a running PostgreSQL instance.
-
-```bash
-git clone https://github.com/rcayroc02/API-task-manager.git
-cd API-task-manager
-python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements-dev.txt
-cp .env.example .env        # set DATABASE_URL and a real SECRET_KEY
-alembic upgrade head
-uvicorn app.main:app --reload
-```
-
-The API will be available at <http://localhost:8000/docs>.
-
 
 ## API overview
 
