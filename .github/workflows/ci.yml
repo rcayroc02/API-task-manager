@@ -64,4 +64,5 @@ jobs:
         run: pytest --cov=app --cov-report=term-missing --cov-fail-under=90
 
       - name: Build Docker image
+        if: matrix.python-version == '3.12'
         run: docker build -t task-api .

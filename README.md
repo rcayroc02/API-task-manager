@@ -5,13 +5,12 @@
 ![Coverage](https://img.shields.io/badge/coverage-98%25-brightgreen)
 ![mypy](https://img.shields.io/badge/mypy-strict-blue)
 [![Ruff](https://img.shields.io/badge/code%20style-ruff-261230)](https://github.com/astral-sh/ruff)
+[![Live demo](https://img.shields.io/badge/demo-live%20on%20Render-46E3B7)](https://api-task-manager-rrpl.onrender.com/docs)
 
 A RESTful task management API built with **FastAPI** and **PostgreSQL**. It features JWT authentication, per-user task isolation, pagination, filtering, database migrations, automated tests and a CI pipeline.
 
-<!-- Optional: uncomment once deployed
-**Live demo:** https://your-app.onrender.com/docs
-(The free tier may take ~30 seconds to wake up on the first request.)
--->
+**[Live demo (Swagger UI)](https://api-task-manager-rrpl.onrender.com/docs)**: register, log in with *Authorize* and try the endpoints.
+The free tier sleeps when idle, so the first request may take ~30 seconds.
 
 ## Features
 
@@ -131,12 +130,14 @@ When ordering by `due_date`, tasks without a due date are placed last.
 
 ## Deployment
 
-The API is deployed for free with **Render** (Docker web service) and **Neon** (PostgreSQL). Configuration lives in [`render.yaml`](render.yaml).
+The API is deployed for free with **Render** (Docker web service) and **Neon** (PostgreSQL). Every push to `main` redeploys automatically.
 
 1. Create a Neon project and copy its connection string (it must end with `?sslmode=require`).
-2. In Render, choose **New +, Blueprint** and select this repository.
-3. Set `DATABASE_URL` to the Neon connection string. `SECRET_KEY` is generated automatically.
-4. Deploy. Migrations run on startup (`alembic upgrade head`) and `/health` is used as the health check.
+2. In Render, choose **New +, Web Service**, select this repository and use the **Docker** runtime with the **Free** plan.
+3. Set the environment variables below and use `/health` as the health check path.
+4. Deploy. Migrations run on startup (`alembic upgrade head`).
+
+The same setup is described in [`render.yaml`](render.yaml), which can be used as a Render Blueprint instead of the manual steps.
 
 | Variable | Description |
 |---|---|

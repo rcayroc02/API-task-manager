@@ -18,3 +18,7 @@ venv/
 htmlcov/
 .neon
 node_modules/
+# Archivos locales del CLI de Neon (el proyecto no usa Node)
+package.json
+package-lock.json
+neon.ts
